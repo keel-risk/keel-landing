@@ -1,5 +1,5 @@
 // Display helpers for the dashboard. Strings in, strings out: a value from the API never becomes a number.
-import type { Band } from './keel-api'
+import type { Band, ExposureVerdict } from './api/types'
 import { splitDecimal } from './format'
 
 /** Full decimal as the API sent it, grouped. Null is "not measurable", never zero. */
@@ -39,7 +39,7 @@ export const FLAG_COPY: Record<string, string> = {
 }
 
 /** Meanings from the ExposureVerdict description in keel-openapi.yaml. */
-export const VERDICT_COPY: Record<NonNullable<import('./keel-api').ExposureRow['verdict']>, string> = {
+export const VERDICT_COPY: Record<ExposureVerdict, string> = {
   NO_EXPOSURE: 'Nothing is supplied in any pool.',
   UNKNOWN: 'Keel has no C_max for this asset, so no verdict. Unknown is not the same as safe.',
   EXCEEDS: 'More is supplied than the market can support.',

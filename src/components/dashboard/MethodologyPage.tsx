@@ -1,11 +1,10 @@
 import { Provenance } from '@/components/landing/primitives'
-import { keelApi } from '@/lib/keel-api'
 import { fmtAmount } from '@/lib/dashboard-format'
-import { useKeelApi } from '@/hooks/useKeelApi'
+import { useKeelMethodology } from '@/hooks/useKeelApi'
 import { ApiError, DashboardShell, Loading, Notice, Section } from './Shell'
 
 export function MethodologyPage() {
-  const res = useKeelApi(() => keelApi.methodology(), 'methodology')
+  const res = useKeelMethodology()
 
   return (
     <DashboardShell>
@@ -15,12 +14,12 @@ export function MethodologyPage() {
       </Section>
 
       <Section>
-        {res.state === 'loading' && <Loading />}
-        {res.state === 'done' && !res.result.ok && <ApiError title="The methodology could not be loaded." code={res.result.code} message={res.result.message} />}
-        {res.state === 'done' && res.result.ok && (
+        {(res.status === 'idle' || res.status === 'loading') && <Loading />}
+        {res.status === 'error' && <ApiError title="The methodology could not be loaded." code={res.error.code} message={res.error.message} />}
+        {res.status === 'success' && (
           <>
-            <Notice title={res.result.data.calibrated ? 'Calibrated' : 'Chosen, not calibrated'} tone="warn">
-              {res.result.data.calibrationNote}
+            <Notice title={res.data.body.calibrated ? 'Calibrated' : 'Chosen, not calibrated'} tone="warn">
+              {res.data.body.calibrationNote}
             </Notice>
 
             <div className="mt-6 overflow-x-auto rounded-lg border border-line bg-raised">
@@ -32,7 +31,7 @@ export function MethodologyPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {Object.entries(res.result.data.thresholds).map(([k, v]) => (
+                  {Object.entries(res.data.body.thresholds).map(([k, v]) => (
                     <tr key={k} className="border-t border-line">
                       <td className="px-4 py-3 font-mono text-[13px]">{k}</td>
                       <td className="px-4 py-3 text-right font-mono">{typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v) ? fmtAmount(v) : String(v)}</td>
@@ -43,10 +42,10 @@ export function MethodologyPage() {
             </div>
 
             <p className="mt-4">
-              <a href={res.result.data.documentUrl} className="text-soft underline decoration-white/30 underline-offset-4 hover:text-ink">Read the full methodology document</a>
+              <a href={res.data.body.documentUrl} className="text-soft underline decoration-white/30 underline-offset-4 hover:text-ink">Read the full methodology document</a>
             </p>
             <div className="mt-3">
-              <Provenance ledger={null} methodology={res.result.data.version} />
+              <Provenance ledger={null} methodology={res.data.body.version} />
             </div>
           </>
         )}

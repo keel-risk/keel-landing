@@ -1,8 +1,8 @@
-﻿import { DashboardShell, Notice, Section } from './Shell'
+﻿import { API_BASE as API } from '@/lib/api/client'
+import { DashboardShell, Notice, Section } from './Shell'
 
 // The feed and the stream are served by the API. This page links to them. It does not
 // read them, so live events are not shown here yet.
-const API = (import.meta.env.VITE_KEEL_API_URL ?? '').replace(/\/+$/, '')
 
 export function FeedPage() {
   return (

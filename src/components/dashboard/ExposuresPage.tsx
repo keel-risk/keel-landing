@@ -1,11 +1,10 @@
 import { Provenance } from '@/components/landing/primitives'
-import { keelApi } from '@/lib/keel-api'
 import { VERDICT_COPY, fmtAmount } from '@/lib/dashboard-format'
-import { useKeelApi } from '@/hooks/useKeelApi'
+import { useKeelExposures } from '@/hooks/useKeelApi'
 import { ApiError, DashboardShell, Loading, Notice, Section } from './Shell'
 
 export function ExposuresPage() {
-  const res = useKeelApi(() => keelApi.exposures(), 'exposures')
+  const res = useKeelExposures()
 
   return (
     <DashboardShell>
@@ -19,14 +18,14 @@ export function ExposuresPage() {
       </Section>
 
       <Section>
-        {res.state === 'loading' && <Loading />}
-        {res.state === 'done' && !res.result.ok && (
-          <ApiError title="Lending exposure could not be loaded." code={res.result.code} message={res.result.message} />
+        {(res.status === 'idle' || res.status === 'loading') && <Loading />}
+        {res.status === 'error' && (
+          <ApiError title="Lending exposure could not be loaded." code={res.error.code} message={res.error.message} />
         )}
-        {res.state === 'done' && res.result.ok && res.result.data.items.length === 0 && (
+        {res.status === 'success' && res.data.body.items.length === 0 && (
           <Notice title="No Blend reserves are indexed yet.">The exposure map fills in once Keel reads the Blend pool factory.</Notice>
         )}
-        {res.state === 'done' && res.result.ok && res.result.data.items.length > 0 && (
+        {res.status === 'success' && res.data.body.items.length > 0 && (
           <>
             <div className="overflow-x-auto rounded-lg border border-line bg-raised">
               <table className="w-full min-w-[880px] border-collapse text-sm">
@@ -41,8 +40,10 @@ export function ExposuresPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {res.result.data.items.map((r) => {
+                  {res.data.body.items.map((r) => {
                     const pools = r.pools ?? []
+                    // Only a MONITORED row carries C_max, a verdict and caveats.
+                    const m = r.coverage === 'MONITORED' ? r : null
                     return (
                       <tr key={r.contractAddress + (r.asset?.code ?? '')} className="border-t border-line align-top">
                         <td className="px-4 py-3">
@@ -58,16 +59,16 @@ export function ExposuresPage() {
                         <td className="px-4 py-3 text-right font-mono">{fmtAmount(r.suppliedUnits)}</td>
                         <td className="px-4 py-3 text-right font-mono">{r.exposureUsdc === null ? <span className="text-faint">no price</span> : fmtAmount(r.exposureUsdc)}</td>
                         <td className="px-4 py-3 text-right font-mono">
-                          {r.maxSafeCollateral === undefined ? <span className="text-faint">n/a</span> : r.maxSafeCollateral === null ? <span className="text-faint">not measurable</span> : fmtAmount(r.maxSafeCollateral)}
+                          {m === null ? <span className="text-faint">n/a</span> : m.maxSafeCollateral === null ? <span className="text-faint">not measurable</span> : fmtAmount(m.maxSafeCollateral)}
                         </td>
                         <td className="max-w-[280px] px-4 py-3">
-                          {r.verdict ? (
+                          {m ? (
                             <>
-                              <span className="font-mono text-xs">{r.verdict}</span>
-                              <div className="text-[13px] text-soft">{VERDICT_COPY[r.verdict]}</div>
+                              <span className="font-mono text-xs">{m.verdict}</span>
+                              <div className="text-[13px] text-soft">{VERDICT_COPY[m.verdict]}</div>
                             </>
                           ) : <span className="text-faint">none</span>}
-                          {(r.caveats ?? []).map((c) => (
+                          {(m?.caveats ?? []).map((c) => (
                             <div key={c.code} className="mt-1 text-xs text-faint">{c.text}</div>
                           ))}
                         </td>
@@ -78,7 +79,7 @@ export function ExposuresPage() {
               </table>
             </div>
             <div className="mt-4">
-              <Provenance ledger={res.result.data.items[0]?.ledgerSeq} methodology={res.result.data.items[0]?.methodologyVersion ?? 'none'} />
+              <Provenance ledger={res.data.body.items[0]?.ledgerSeq} methodology={res.data.body.items[0]?.methodologyVersion ?? 'none'} />
             </div>
           </>
         )}

@@ -1,9 +1,10 @@
 import { BandMark, Provenance } from '@/components/landing/primitives'
 import { Link } from '@/lib/router'
-import { keelApi, type ApiResult, type AssetDetail, type HistoryResponse, type Band } from '@/lib/keel-api'
+import type { AssetRisk, Band, HistoryResponse } from '@/lib/api/types'
 import { BAND_COPY, FLAG_COPY, fmtAmount } from '@/lib/dashboard-format'
 import { deltaLabel, formatUtc } from '@/lib/format'
-import { useKeelApi, type Loadable } from '@/hooks/useKeelApi'
+import { useKeelDepth, useKeelHistory } from '@/hooks/useKeelApi'
+import type { KeelRequest } from '@/hooks/useKeelRequest'
 import { ApiError, DashboardShell, Flags, Loading, Notice, Section, Stat } from './Shell'
 
 // Same pattern as the contract's AssetId parameter.
@@ -16,47 +17,44 @@ const BAND_VAR: Record<Band, string> = {
   CRITICAL: 'bg-band-critical',
 }
 
-function invalidId<T>(): Promise<ApiResult<T>> {
-  return Promise.resolve({ ok: false, status: 400, code: 'INVALID_ASSET_ID', message: 'Use CODE:ISSUER or XLM.' })
-}
-
 export function AssetDetailPage({ assetId }: { assetId: string }) {
   const valid = ASSET_ID.test(assetId)
-  const depth = useKeelApi<AssetDetail>(() => (valid ? keelApi.depth(assetId) : invalidId()), `depth|${assetId}`)
-  const hist = useKeelApi<HistoryResponse>(() => (valid ? keelApi.history(assetId) : invalidId()), `hist|${assetId}`)
+  // An invalid id never reaches the API: the hooks stay idle.
+  const depth = useKeelDepth(valid ? assetId : null)
+  const hist = useKeelHistory(valid ? assetId : null)
 
   return (
     <DashboardShell>
       <Section className="pt-12">
         <Link to="/assets" className="text-sm text-faint hover:text-ink">← All assets</Link>
         {!valid && <div className="mt-6"><ApiError title="Not a valid asset id." code="INVALID_ASSET_ID" message="Use CODE:ISSUER or XLM." /></div>}
-        {valid && depth.state === 'loading' && <div className="mt-6"><Loading /></div>}
-        {valid && depth.state === 'done' && !depth.result.ok && (
+        {valid && depth.status === 'loading' && <div className="mt-6"><Loading /></div>}
+        {valid && depth.status === 'error' && (
           <div className="mt-6">
             <ApiError
-              title={depth.result.code === 'ASSET_NOT_MONITORED' ? 'This asset is not monitored.' : 'No metrics for this asset yet.'}
-              code={depth.result.code}
-              message={depth.result.message}
+              title={depth.error.code === 'ASSET_NOT_MONITORED' ? 'This asset is not monitored.' : 'No metrics for this asset yet.'}
+              code={depth.error.code}
+              message={depth.error.message}
             />
           </div>
         )}
-        {valid && depth.state === 'done' && depth.result.ok && <Header d={depth.result.data} />}
+        {valid && depth.status === 'success' && <Header d={depth.data.body} />}
       </Section>
 
-      {valid && depth.state === 'done' && depth.result.ok && (
+      {valid && depth.status === 'success' && (
         <>
-          <FlagsSection d={depth.result.data} />
-          <DepthSection d={depth.result.data} />
-          <CostSection d={depth.result.data} />
-          <HoldersSection d={depth.result.data} />
-          <HistorySection hist={hist} code={depth.result.data.asset.code} />
+          <FlagsSection d={depth.data.body} />
+          <DepthSection d={depth.data.body} />
+          <CostSection d={depth.data.body} />
+          <HoldersSection d={depth.data.body} />
+          <HistorySection hist={hist} code={depth.data.body.asset.code} />
         </>
       )}
     </DashboardShell>
   )
 }
 
-function Header({ d }: { d: AssetDetail }) {
+function Header({ d }: { d: AssetRisk }) {
   return (
     <div className="mt-6">
       <div className="text-[13px] text-faint">Asset detail</div>
@@ -76,7 +74,7 @@ function Header({ d }: { d: AssetDetail }) {
   )
 }
 
-function FlagsSection({ d }: { d: AssetDetail }) {
+function FlagsSection({ d }: { d: AssetRisk }) {
   return (
     <Section>
       <h2 className="title text-[22px]">Flags</h2>
@@ -106,7 +104,7 @@ function FlagsSection({ d }: { d: AssetDetail }) {
   )
 }
 
-function DepthSection({ d }: { d: AssetDetail }) {
+function DepthSection({ d }: { d: AssetRisk }) {
   return (
     <Section>
       <h2 className="title text-[22px]">Depth</h2>
@@ -144,7 +142,7 @@ function DepthSection({ d }: { d: AssetDetail }) {
   )
 }
 
-function CostSection({ d }: { d: AssetDetail }) {
+function CostSection({ d }: { d: AssetRisk }) {
   return (
     <Section>
       <h2 className="title text-[22px]">Cost to move the price</h2>
@@ -175,7 +173,7 @@ function CostSection({ d }: { d: AssetDetail }) {
   )
 }
 
-function HoldersSection({ d }: { d: AssetDetail }) {
+function HoldersSection({ d }: { d: AssetRisk }) {
   return (
     <Section>
       <h2 className="title text-[22px]">Holders and trading</h2>
@@ -195,21 +193,21 @@ function HoldersSection({ d }: { d: AssetDetail }) {
   )
 }
 
-function HistorySection({ hist, code }: { hist: Loadable<HistoryResponse>; code: string }) {
+function HistorySection({ hist, code }: { hist: KeelRequest<HistoryResponse>; code: string }) {
   return (
     <Section>
       <h2 className="title text-[22px]">History</h2>
-      {hist.state === 'loading' && <div className="mt-4"><Loading /></div>}
-      {hist.state === 'done' && !hist.result.ok && (
+      {(hist.status === 'idle' || hist.status === 'loading') && <div className="mt-4"><Loading /></div>}
+      {hist.status === 'error' && (
         <div className="mt-4">
           <ApiError
-            title={hist.result.code === 'HISTORICAL_UNAVAILABLE' ? 'Historical data is not available yet.' : 'History could not be loaded.'}
-            code={hist.result.code}
-            message={hist.result.message}
+            title={hist.error.code === 'HISTORICAL_UNAVAILABLE' ? 'Historical data is not available yet.' : 'History could not be loaded.'}
+            code={hist.error.code}
+            message={hist.error.message}
           />
         </div>
       )}
-      {hist.state === 'done' && hist.result.ok && <History h={hist.result.data} code={code} />}
+      {hist.status === 'success' && <History h={hist.data.body} code={code} />}
     </Section>
   )
 }

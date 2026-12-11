@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { BandMark, Provenance } from '@/components/landing/primitives'
 import { Link, navigate, useLocation } from '@/lib/router'
-import { keelApi, type AssetListItem, type Band } from '@/lib/keel-api'
+import type { AssetSummary, Band, Flag } from '@/lib/api/types'
 import { assetId, BAND_ORDER, FLAG_COPY, fmtAmount } from '@/lib/dashboard-format'
-import { useKeelApi } from '@/hooks/useKeelApi'
+import { useKeelAssets } from '@/hooks/useKeelApi'
 import { ApiError, DashboardShell, Flags, Notice, Section, TableSkeleton } from './Shell'
 
 const PAGE_SIZE = 25
@@ -17,14 +17,14 @@ export function AssetsPage() {
   const bandRaw = params.get('band')
   const band = bandRaw && BANDS.includes(bandRaw) ? (bandRaw as Band) : undefined
   const flagRaw = params.get('flag')
-  const flag = flagRaw && FLAGS.includes(flagRaw) ? flagRaw : undefined
+  const flag = flagRaw && FLAGS.includes(flagRaw) ? (flagRaw as Flag) : undefined
   const page = Math.max(1, Number.parseInt(params.get('page') ?? '1', 10) || 1)
 
   // The search text stays on the page only. Band, flag and page live in the URL, so Back works.
   const [query, setQuery] = useState('')
 
-  const res = useKeelApi(() => keelApi.assets({ limit: FETCH_LIMIT, offset: 0 }), 'assets|all')
-  const all = res.state === 'done' && res.result.ok ? res.result.data : null
+  const res = useKeelAssets({ limit: FETCH_LIMIT, offset: 0 })
+  const all = res.status === 'success' ? res.data.body : null
 
   const filtered = all ? all.items.filter((it) => matches(it, query, band, flag)) : []
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
@@ -33,7 +33,7 @@ export function AssetsPage() {
   const slice = filtered.slice(start, start + PAGE_SIZE)
   const filtersOn = Boolean(band || flag || query.trim())
 
-  const href = (p: { band?: Band; flag?: string; page?: number }) => {
+  const href = (p: { band?: Band; flag?: Flag; page?: number }) => {
     const q = new URLSearchParams()
     if (p.band) q.set('band', p.band)
     if (p.flag) q.set('flag', p.flag)
@@ -70,7 +70,7 @@ export function AssetsPage() {
           />
           <select
             value={flag ?? ''}
-            onChange={(e) => navigate(href({ band, flag: e.target.value || undefined }))}
+            onChange={(e) => navigate(href({ band, flag: (e.target.value || undefined) as Flag | undefined }))}
             aria-label="Filter by flag"
             className="h-9 w-full rounded-full border border-line-strong bg-raised px-4 text-sm text-ink focus:border-ink focus:outline-none sm:w-64"
           >
@@ -95,12 +95,12 @@ export function AssetsPage() {
       </Section>
 
       <Section>
-        {res.state === 'loading' && <TableSkeleton rows={8} cols={5} />}
-        {res.state === 'done' && !res.result.ok && (
+        {(res.status === 'idle' || res.status === 'loading') && <TableSkeleton rows={8} cols={5} />}
+        {res.status === 'error' && (
           <ApiError
-            title={res.result.code === 'UNREACHABLE' ? 'The Keel API is not reachable.' : 'The asset list could not be loaded.'}
-            code={res.result.code}
-            message={res.result.message}
+            title={res.error.code === 'NETWORK' ? 'The Keel API is not reachable.' : 'The asset list could not be loaded.'}
+            code={res.error.code}
+            message={res.error.message}
           />
         )}
         {all && all.items.length === 0 && (
@@ -130,7 +130,7 @@ export function AssetsPage() {
 }
 
 /** Search reads the code and issuer of both sides of the pair, without caring about case. */
-function matches(it: AssetListItem, query: string, band?: Band, flag?: string): boolean {
+function matches(it: AssetSummary, query: string, band?: Band, flag?: Flag): boolean {
   if (band && it.band !== band) return false
   if (flag && !it.flags.includes(flag)) return false
   const needle = query.trim().toLowerCase()
@@ -148,7 +148,7 @@ function chip(on: boolean): string {
 }
 
 function AssetTable({ items, first, shown, total, methodology, prev, next }: {
-  items: AssetListItem[]
+  items: AssetSummary[]
   first: number
   shown: number
   total: number

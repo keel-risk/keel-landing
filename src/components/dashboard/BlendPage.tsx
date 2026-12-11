@@ -1,8 +1,8 @@
 import { BandMark, Provenance } from '@/components/landing/primitives'
-import { keelApi, type Band } from '@/lib/keel-api'
+import type { Band } from '@/lib/api/types'
 import { BLEND_USTRY_ID, EXPLOIT_DAY, fmtAmount } from '@/lib/dashboard-format'
 import { formatUtc } from '@/lib/format'
-import { useKeelApi } from '@/hooks/useKeelApi'
+import { useKeelHistory } from '@/hooks/useKeelApi'
 import { ApiError, DashboardShell, Flags, Loading, Notice, Section, Stat } from './Shell'
 
 const BAND_VAR: Record<Band, string> = {
@@ -13,7 +13,7 @@ const BAND_VAR: Record<Band, string> = {
 }
 
 export function BlendPage() {
-  const res = useKeelApi(() => keelApi.history(BLEND_USTRY_ID), 'blend')
+  const res = useKeelHistory(BLEND_USTRY_ID)
 
   return (
     <DashboardShell>
@@ -26,19 +26,19 @@ export function BlendPage() {
       </Section>
 
       <Section>
-        {res.state === 'loading' && <Loading />}
-        {res.state === 'done' && !res.result.ok && (
+        {(res.status === 'idle' || res.status === 'loading') && <Loading />}
+        {res.status === 'error' && (
           <ApiError
-            title={res.result.code === 'HISTORICAL_UNAVAILABLE' ? 'The historical replay is not available on this server yet.' : 'The case study could not be loaded.'}
-            code={res.result.code}
-            message={res.result.message}
+            title={res.error.code === 'HISTORICAL_UNAVAILABLE' ? 'The historical replay is not available on this server yet.' : 'The case study could not be loaded.'}
+            code={res.error.code}
+            message={res.error.message}
           />
         )}
-        {res.state === 'done' && res.result.ok && res.result.data.points.length === 0 && (
+        {res.status === 'success' && res.data.body.points.length === 0 && (
           <Notice title="No stored readings for USTRY yet.">The replay appears here once the reconstruction is stored.</Notice>
         )}
-        {res.state === 'done' && res.result.ok && res.result.data.points.length > 0 && (() => {
-          const pts = res.result.data.points
+        {res.status === 'success' && res.data.body.points.length > 0 && (() => {
+          const pts = res.data.body.points
           const exploit = pts.filter((p) => p.ledgerClosedAt.startsWith(EXPLOIT_DAY))
           const firstCritical = pts.find((p) => p.band === 'CRITICAL')
           return (
@@ -98,15 +98,15 @@ export function BlendPage() {
           )
         })()}
 
-        {res.state === 'done' && res.result.ok && res.result.data.gaps.map((g) => (
+        {res.status === 'success' && res.data.body.gaps.map((g) => (
           <div key={`${g.from}-${g.to}`} className="mt-4">
             <Notice title={`No readings between ledgers ${g.from} and ${g.to}`}>{g.reason}</Notice>
           </div>
         ))}
 
-        {res.state === 'done' && res.result.ok && (
+        {res.status === 'success' && (
           <div className="mt-4">
-            <Provenance ledger={res.result.data.to} methodology={res.result.data.methodologyVersion} extra={<span>Source {res.result.data.dataSource}</span>} />
+            <Provenance ledger={res.data.body.to} methodology={res.data.body.methodologyVersion} extra={<span>Source {res.data.body.dataSource}</span>} />
           </div>
         )}
       </Section>
