@@ -20,7 +20,14 @@ export function useKeelScene(host: RefObject<HTMLDivElement | null>, reduceMotio
     const el = host.current
     if (!el) return
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })
+    // WebGL can be disabled (sandboxed browsers, blocked GPUs). The scene is decorative,
+    // so without it the hero stays as text and the page keeps working. It must never throw.
+    let renderer: THREE.WebGLRenderer
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })
+    } catch {
+      return
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.toneMapping = THREE.ACESFilmicToneMapping

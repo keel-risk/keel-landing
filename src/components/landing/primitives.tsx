@@ -61,10 +61,10 @@ export function DecimalValue({ value, unit, className, fracClassName }: { value:
 }
 
 /** Ledger and methodology version: shown wherever a figure from Keel is shown. */
-export function Provenance({ ledger, methodology, className, extra }: { ledger: number; methodology: string; className?: string; extra?: ReactNode }) {
+export function Provenance({ ledger, methodology, className, extra }: { ledger: number | null | undefined; methodology: string; className?: string; extra?: ReactNode }) {
   return (
     <div className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-faint', className)}>
-      <span>Ledger <span className="text-soft">{ledger}</span></span>
+      <span>Ledger <span className="text-soft">{ledger ?? 'none'}</span></span>
       <span>Methodology <span className="text-soft">{methodology}</span></span>
       {extra}
     </div>

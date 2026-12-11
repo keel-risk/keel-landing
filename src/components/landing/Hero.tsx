@@ -11,7 +11,8 @@ import { BandMark, DecimalValue, Provenance } from './primitives'
 
 gsap.registerPlugin(SplitText)
 
-export const DASHBOARD_URL = 'https://keels.app'
+// The dashboard is part of this app now, mounted at /assets. Every "Check an asset" CTA uses it.
+export const DASHBOARD_URL = '/assets'
 
 function issuerLine(r: Reading) {
   const { asset } = r.body
