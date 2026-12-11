@@ -1,0 +1,311 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - link "Keel on Stellar" [ref=e6] [cursor=pointer]:
+        - /url: "#top"
+        - generic [ref=e7]: Keel
+        - generic [ref=e8]: on Stellar
+      - navigation "Sections" [ref=e9]:
+        - link "How it works" [ref=e10] [cursor=pointer]:
+          - /url: "#story"
+        - link "Bands" [ref=e11] [cursor=pointer]:
+          - /url: "#bands"
+        - link "Ways in" [ref=e12] [cursor=pointer]:
+          - /url: "#ways-in"
+      - link "Check an asset" [ref=e13] [cursor=pointer]:
+        - /url: https://keels.app
+  - main [ref=e14]:
+    - region "What can this price carry?" [ref=e15]:
+      - generic [ref=e16]:
+        - generic [ref=e18]:
+          - generic [ref=e19]: Ledger 65650238
+          - generic [ref=e20]: Methodology 1.0.8-draft
+        - heading "What can this price carry?" [level=1] [ref=e21]:
+          - generic [aria-hidden] [ref=e22]:
+            - generic [aria-hidden] [ref=e23]: W
+            - generic [aria-hidden] [ref=e24]: h
+            - generic [aria-hidden] [ref=e25]: a
+            - generic [aria-hidden] [ref=e26]: t
+          - generic [aria-hidden] [ref=e27]:
+            - generic [aria-hidden] [ref=e28]: c
+            - generic [aria-hidden] [ref=e29]: a
+            - generic [aria-hidden] [ref=e30]: "n"
+          - generic [aria-hidden] [ref=e31]:
+            - generic [aria-hidden] [ref=e32]: t
+            - generic [aria-hidden] [ref=e33]: h
+            - generic [aria-hidden] [ref=e34]: i
+            - generic [aria-hidden] [ref=e35]: s
+          - generic [aria-hidden] [ref=e36]:
+            - generic [aria-hidden] [ref=e37]: p
+            - generic [aria-hidden] [ref=e38]: r
+            - generic [aria-hidden] [ref=e39]: i
+            - generic [aria-hidden] [ref=e40]: c
+            - generic [aria-hidden] [ref=e41]: e
+          - generic [aria-hidden] [ref=e42]:
+            - generic [aria-hidden] [ref=e43]: c
+            - generic [aria-hidden] [ref=e44]: a
+            - generic [aria-hidden] [ref=e45]: r
+            - generic [aria-hidden] [ref=e46]: r
+            - generic [aria-hidden] [ref=e47]: "y"
+            - generic [aria-hidden] [ref=e48]: "?"
+        - generic [ref=e49]:
+          - paragraph [ref=e50]: Keel measures how much real trading stands behind a token's price on Stellar, and how much of that token the market can back as loan collateral.
+          - generic [ref=e51]:
+            - link "Check an asset" [ref=e52] [cursor=pointer]:
+              - /url: https://keels.app
+            - link "See how it works" [ref=e53] [cursor=pointer]:
+              - /url: "#story"
+      - generic [ref=e59]:
+        - generic [ref=e60]:
+          - paragraph [ref=e61]: XLM, Stellar's native asset
+          - paragraph [ref=e62]:
+            - text: XLM can back up to
+            - generic "113172.1010002588583109183559520593200233709800464582365 USDC" [ref=e63]:
+              - generic [aria-hidden] [ref=e64]: 113 172
+              - generic [aria-hidden] [ref=e65]: ".1010002588583109183559520593200233709800464582365"
+              - generic [aria-hidden] [ref=e66]: USDC
+            - text: as collateral.
+        - generic [ref=e67]:
+          - generic [ref=e68]:
+            - term [ref=e69]: Band
+            - definition [ref=e70]:
+              - generic [ref=e71]: MEDIUM
+            - term [ref=e74]: Confidence
+            - definition [ref=e75]: partial
+          - paragraph [ref=e76]: Some checks couldn't run, so the real risk may be higher.
+        - generic [ref=e77]:
+          - generic [ref=e78]:
+            - generic [ref=e79]: Ledger 65650238
+            - generic [ref=e80]: Methodology 1.0.8-draft
+          - paragraph [ref=e81]:
+            - text: "Recorded reading. Staleness at capture:"
+            - generic [ref=e82]: 7 s
+    - region "Price is not liquidity" [ref=e83]:
+      - heading "Price is not liquidity" [level=2] [ref=e86]
+      - generic [ref=e87]:
+        - generic [ref=e90]:
+          - generic [ref=e91]:
+            - img "Story illustration for the current step" [ref=e92]
+            - generic [ref=e97]:
+              - paragraph [ref=e98]: Mid price, XLM/USDC
+              - generic "0.12331697662044675 USDC" [ref=e99]:
+                - generic [aria-hidden] [ref=e100]: "0"
+                - generic [aria-hidden] [ref=e101]: ".12331697662044675"
+                - generic [aria-hidden] [ref=e102]: USDC
+            - generic [aria-hidden]:
+              - generic:
+                - generic: XLM
+                - generic:
+                  - generic [aria-hidden]: 99 253
+                  - generic [aria-hidden]: ".895581735161205383641087653544678890785068441627"
+              - generic:
+                - generic: USTRY
+                - generic:
+                  - generic [aria-hidden]: 274 910
+                  - generic [aria-hidden]: ".413323247418990310677166419824486874177875976492"
+              - generic:
+                - text: at
+                - generic:
+                  - generic: "2"
+                  - generic: "%"
+            - generic [aria-hidden]:
+              - paragraph: Price pushed up by
+              - paragraph:
+                - generic:
+                  - generic: +
+                  - generic: "0"
+                  - generic: "%"
+            - generic [aria-hidden]:
+              - generic:
+                - generic: Selling limit
+                - generic:
+                  - generic [aria-hidden]: 137 506
+                  - generic [aria-hidden]: ".756297310514658181949678335068077810965277628858"
+                  - generic [aria-hidden]: USDC
+            - generic [aria-hidden]:
+              - generic:
+                - generic: Manipulation limit
+                - generic:
+                  - generic [aria-hidden]: 64 260
+                  - generic [aria-hidden]: ".24064207258583463008536"
+                  - generic [aria-hidden]: USDC
+                - generic: Safe collateral size
+          - generic [ref=e104]:
+            - generic [ref=e105]: Ledger 65650238
+            - generic [ref=e106]: Methodology 1.0.8-draft
+            - generic [ref=e107]: XLM
+        - list [ref=e108]:
+          - listitem [ref=e109]:
+            - paragraph [ref=e110]: Step 1 of 6
+            - heading "A price is only the last trade." [level=3] [ref=e111]
+            - generic [ref=e112]: It tells you what someone just paid. It does not tell you what the next seller will get.
+          - listitem [ref=e113]:
+            - paragraph [ref=e114]: Step 2 of 6
+            - heading "What matters is what stands behind it." [level=3] [ref=e115]
+            - generic [ref=e116]:
+              - text: Behind every price on Stellar are open offers to buy and sell, in the
+              - button "order book" [ref=e117]
+              - text: and in
+              - button "liquidity pools" [ref=e118]
+              - text: . The more of them there are, the harder the price is to move.
+          - listitem [ref=e119]:
+            - paragraph [ref=e120]: Step 3 of 6
+            - heading "Some markets are a slope. Some are a cliff." [level=3] [ref=e121]
+            - generic [ref=e122]:
+              - text: XLM can absorb
+              - generic "170270.340322453496902066489415798172352393098828465515 USDC" [ref=e123]:
+                - generic [aria-hidden] [ref=e124]: 170 270
+                - generic [aria-hidden] [ref=e125]: ".340322453496902066489415798172352393098828465515"
+                - generic [aria-hidden] [ref=e126]: USDC
+              - text: of selling before its price drops 5%. USTRY can absorb
+              - generic "275013.083495180761752261811170462317192622668545984664 USDC" [ref=e127]:
+                - generic [aria-hidden] [ref=e128]: 275 013
+                - generic [aria-hidden] [ref=e129]: ".083495180761752261811170462317192622668545984664"
+                - generic [aria-hidden] [ref=e130]: USDC
+              - text: .
+          - listitem [ref=e131]:
+            - paragraph [ref=e132]: Step 4 of 6
+            - heading "Lending apps trust the price." [level=3] [ref=e133]
+            - generic [ref=e134]: A lending app values your collateral at the price it sees. If that price is cheap to push up, someone can borrow far more than their collateral is really worth.
+          - listitem [ref=e135]:
+            - paragraph [ref=e136]: Step 5 of 6
+            - heading "It happened on Stellar." [level=3] [ref=e137]
+            - generic [ref=e138]:
+              - text: On 22 February 2026, USTRY, a thinly traded token, was pushed to roughly 100 times its price and used as collateral on Blend.
+              - generic [ref=e139]: "TODO(copy): incident figure, pending exploit ledger"
+              - link "Read the backtest report" [ref=e140] [cursor=pointer]:
+                - /url: https://raw.githubusercontent.com/Keel-Official/keel-backend/main/docs/report/blend-february-2026.md
+          - listitem [ref=e141]:
+            - paragraph [ref=e142]: Step 6 of 6
+            - heading "Keel measures the market behind the price." [level=3] [ref=e143]
+            - generic [ref=e144]:
+              - text: "Every 15 minutes, Keel reads Stellar's order books and liquidity pools and works out two limits. The selling limit: how much collateral the market can absorb in a forced sale. The manipulation limit: the point where pushing the price up costs less than the loan it would unlock. The lower of the two is the safe collateral size."
+              - link "Explore it yourself" [ref=e145] [cursor=pointer]:
+                - /url: https://keels.app
+    - region "One word first. The evidence when you want it." [ref=e146]:
+      - generic [ref=e147]:
+        - heading "One word first. The evidence when you want it." [level=2] [ref=e148]
+        - paragraph [ref=e149]: Every asset gets a band and one plain sentence. Open it to see the numbers behind the sentence.
+      - generic [ref=e150]:
+        - generic [ref=e151]:
+          - list [ref=e152]:
+            - listitem [ref=e153]:
+              - generic [ref=e154]: LOW
+              - generic [ref=e158]: Deep, balanced liquidity on both sides. Large trades barely move the price.
+            - listitem [ref=e159]:
+              - generic [ref=e160]: MEDIUM
+              - generic [ref=e164]: Liquidity covers everyday size, but bigger trades start to move the price.
+            - listitem [ref=e165]:
+              - generic [ref=e166]: HIGH
+              - generic [ref=e170]: Thin liquidity. A large sale or a deliberate push could move the price a long way.
+            - listitem [ref=e171]:
+              - generic [ref=e172]: CRITICAL
+              - generic [ref=e178]: Too thin or too broken to trust as collateral, including when there is no price at all.
+          - list [ref=e179]:
+            - listitem [ref=e180]: Partial confidence means some checks couldn't run. The real band can only be the same or worse.
+            - listitem [ref=e181]: No price at all is a finding, not an error. Keel marks it CRITICAL.
+        - generic [ref=e187]:
+          - figure "XLM, band over time 2000 readings" [ref=e188]:
+            - generic [ref=e189]:
+              - generic [ref=e190]: XLM, band over time
+              - generic [ref=e191]: 2000 readings
+            - 'img "XLM band history: LOW for 1611 readings, MEDIUM for 1 readings, LOW for 282 readings, MEDIUM for 1 readings, LOW for 104 readings, MEDIUM for 1 readings" [ref=e192]':
+              - generic "LOW, ledger 65212758 to 65580220" [ref=e193]
+              - generic "MEDIUM, ledger 65580400 to 65580400" [ref=e194]
+              - generic "LOW, ledger 65580580 to 65631160" [ref=e195]
+              - generic "MEDIUM, ledger 65631339 to 65631339" [ref=e196]
+              - generic "LOW, ledger 65631520 to 65650058" [ref=e197]
+              - generic "MEDIUM, ledger 65650238 to 65650238" [ref=e198]
+            - generic [ref=e199]:
+              - generic [ref=e200]: 30 Oct 2026, 08:39 UTC
+              - generic [ref=e201]: 24 Nov 2026, 16:20 UTC
+            - generic [ref=e202]:
+              - generic [ref=e203]: LOW
+              - generic [ref=e206]: MEDIUM
+            - generic [ref=e209]:
+              - generic [ref=e210]: Ledger 65650238
+              - generic [ref=e211]: Methodology 1.0.8-draft
+              - generic [ref=e212]: Ledgers 65212758 to 65650238
+          - generic [ref=e213]:
+            - generic [ref=e214]:
+              - generic [ref=e215]:
+                - generic [ref=e216]: XLM
+                - generic [ref=e217]: MEDIUM
+                - generic [ref=e220]: confidence partial
+              - button "Show the evidence" [ref=e221]
+            - generic [ref=e222]:
+              - generic [ref=e223]: Ledger 65650238
+              - generic [ref=e224]: Methodology 1.0.8-draft
+    - region "Built to be checked" [ref=e225]:
+      - heading "Built to be checked" [level=2] [ref=e227]
+      - generic [ref=e228]:
+        - list [ref=e229]:
+          - listitem [ref=e230]:
+            - button "Every number carries the ledger it was read at and the methodology version that produced it, so anyone can reproduce it." [ref=e231]
+          - listitem [ref=e232]:
+            - button "Unknown means unknown. If Keel can't measure something, it says so instead of showing zero." [ref=e233]
+          - listitem [ref=e234]:
+            - button "Checks that couldn't run are listed, not hidden." [ref=e235]
+        - generic [aria-hidden] [ref=e236]:
+          - generic [ref=e239]:
+            - generic [ref=e240]: Ledger
+            - generic [ref=e241]: Methodology
+          - generic [ref=e242]: unknown
+          - generic [ref=e246]:
+            - generic [ref=e247]: ran
+            - generic [ref=e250]: not run
+            - generic [ref=e253]: ran
+      - list [ref=e256]:
+        - listitem [ref=e257]: Keel's thresholds are chosen, not yet calibrated against past incidents, and the methodology says so.
+        - listitem [ref=e258]: Keel measures liquidity on Stellar only. Deep markets on other exchanges don't count here.
+        - listitem [ref=e259]: Read-only, always. Keel never holds keys or moves funds.
+    - region "For anyone who lends against a price" [ref=e260]:
+      - heading "For anyone who lends against a price" [level=2] [ref=e262]
+      - generic [ref=e263]:
+        - generic [ref=e264]:
+          - paragraph [ref=e265]: Pool creators. Check any token Keel monitors before you accept it as collateral.
+          - generic [ref=e267]:
+            - generic [ref=e268]: LOW
+            - generic [ref=e273]: CRITICAL
+            - generic [ref=e280]: LOW
+            - generic [ref=e285]: LOW
+        - generic [ref=e290]:
+          - paragraph [ref=e291]: Lending protocols. Set your collateral caps beside what the market can absorb.
+          - generic [ref=e293]:
+            - paragraph [ref=e295]: Selling limit
+            - generic [ref=e297]:
+              - paragraph [ref=e298]: Manipulation limit
+              - generic [ref=e299]: Safe collateral size
+        - paragraph [ref=e303]: Researchers. Read every stored reading for an asset, and replay the ledgers Keel has reconstructed.
+    - region "Three ways in" [ref=e348]:
+      - heading "Three ways in" [level=2] [ref=e350]
+      - generic [ref=e351]:
+        - tablist "Ways to use Keel" [ref=e352]:
+          - tab "Dashboard" [selected] [ref=e353]
+          - tab "API" [ref=e356]
+          - tab "AI agents" [ref=e358]
+        - tabpanel "Dashboard" [ref=e361]:
+          - paragraph [ref=e362]:
+            - text: Browse the
+            - generic [ref=e363]: "0"
+            - text: Stellar assets Keel monitors.
+          - link "Open the dashboard" [ref=e370] [cursor=pointer]:
+            - /url: https://keels.app
+    - region "Check the market behind the price." [ref=e371]:
+      - heading "Check the market behind the price." [level=2] [ref=e372]
+      - generic [ref=e373]:
+        - link "Check an asset" [ref=e374] [cursor=pointer]:
+          - /url: https://keels.app
+        - link "Read the methodology" [ref=e375] [cursor=pointer]:
+          - /url: https://github.com/Keel-Official/keel-backend/tree/main/docs/methodology
+    - generic [ref=e377]:
+      - generic [ref=e378]:
+        - paragraph [ref=e379]: Keel reports liquidity. The lender decides.
+        - paragraph [ref=e380]: Not an oracle. Not investment advice.
+        - link "Read the backtest report" [ref=e381] [cursor=pointer]:
+          - /url: https://raw.githubusercontent.com/Keel-Official/keel-backend/main/docs/report/blend-february-2026.md
+      - generic [ref=e382]:
+        - generic [ref=e383]:
+          - generic [ref=e384]: Ledger 65650238
+          - generic [ref=e385]: Methodology 1.0.8-draft
+        - paragraph [ref=e386]: "Recorded reading. Staleness at capture: 7 s"

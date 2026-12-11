@@ -1,37 +1,42 @@
-import { useEffect, useState } from 'react'
-import type { ApiResult } from '@/lib/keel-api'
+// One hook per Keel endpoint. Each returns loading / error / success state with
+// the body and the X-Keel headers, and aborts its request on unmount.
+import {
+  getAssetDepth,
+  getAssetHistory,
+  getExposures,
+  getHealth,
+  getMethodology,
+  listAssets,
+} from '@/lib/api/client'
+import type { AssetsQuery, DepthQuery, HistoryQuery } from '@/lib/api/types'
+import { useKeelRequest } from './useKeelRequest'
 
-export type Loadable<T> = { state: 'loading' } | { state: 'done'; result: ApiResult<T> }
+export function useKeelHealth() {
+  return useKeelRequest('health', (signal) => getHealth({ signal }))
+}
 
-/**
- * Successful responses, kept for the rest of the session. Going back to a page shows
- * the last good answer at once, and the request runs again behind it to refresh it.
- * Errors are not kept, so a failed request is tried again on the next visit.
- */
-const cache = new Map<string, ApiResult<unknown>>()
+export function useKeelMethodology() {
+  return useKeelRequest('methodology', (signal) => getMethodology({ signal }))
+}
 
-/**
- * Runs a Keel API call when its key changes. Stale responses are dropped, so a
- * slow earlier request cannot overwrite a newer one.
- */
-export function useKeelApi<T>(run: () => Promise<ApiResult<T>>, key: string): Loadable<T> {
-  const [loaded, setLoaded] = useState<{ key: string; result: ApiResult<T> } | null>(null)
+export function useKeelAssets(query: AssetsQuery = {}) {
+  return useKeelRequest(`assets ${JSON.stringify(query)}`, (signal) => listAssets(query, { signal }))
+}
 
-  useEffect(() => {
-    let live = true
-    run().then((result) => {
-      if (result.ok) cache.set(key, result)
-      if (live) setLoaded({ key, result })
-    })
-    return () => {
-      live = false
-    }
-    // run is recreated each render, so the key is the real dependency.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key])
+export function useKeelExposures() {
+  return useKeelRequest('exposures', (signal) => getExposures({ signal }))
+}
 
-  if (loaded && loaded.key === key) return { state: 'done', result: loaded.result }
-  const cached = cache.get(key) as ApiResult<T> | undefined
-  if (cached) return { state: 'done', result: cached }
-  return { state: 'loading' }
+/** Idle while `assetId` is null. */
+export function useKeelDepth(assetId: string | null, query: DepthQuery = {}) {
+  return useKeelRequest(assetId === null ? null : `depth ${assetId} ${JSON.stringify(query)}`, (signal) =>
+    getAssetDepth(assetId!, query, { signal }),
+  )
+}
+
+/** Idle while `assetId` is null. */
+export function useKeelHistory(assetId: string | null, query: HistoryQuery = {}) {
+  return useKeelRequest(assetId === null ? null : `history ${assetId} ${JSON.stringify(query)}`, (signal) =>
+    getAssetHistory(assetId!, query, { signal }),
+  )
 }
