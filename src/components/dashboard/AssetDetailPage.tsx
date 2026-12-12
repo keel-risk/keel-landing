@@ -84,7 +84,7 @@ function FlagsSection({ d }: { d: AssetRisk }) {
         {d.flags.map((f) => (
           <div key={f} className="rounded-lg border border-line bg-raised p-4">
             <Flags flags={[f]} />
-            <div className="mt-2 text-sm text-soft">{FLAG_COPY[f] ?? 'Triggered flag. See the methodology.'}</div>
+            <div className="mt-2 text-sm text-soft">{FLAG_COPY[f]}</div>
           </div>
         ))}
       </div>

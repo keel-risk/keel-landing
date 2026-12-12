@@ -1,5 +1,5 @@
 // Display helpers for the dashboard. Strings in, strings out: a value from the API never becomes a number.
-import type { Band, ExposureVerdict } from './api/types'
+import type { Band, ExposureVerdict, Flag } from './api/types'
 import { splitDecimal } from './format'
 
 /** Full decimal as the API sent it, grouped. Null is "not measurable", never zero. */
@@ -23,12 +23,12 @@ export const BAND_COPY: Record<Band, string> = {
   CRITICAL: 'Too thin or too broken to trust as collateral, including when there is no price at all.',
 }
 
-/** Plain meaning of each flag, from PRD section 5.1. */
-export const FLAG_COPY: Record<string, string> = {
+/** Plain meaning of each flag, in the contract's order. Thresholds match GET /methodology at 1.0.8-draft. */
+export const FLAG_COPY: Record<Flag, string> = {
   NO_EXECUTABLE_PRICE: 'No order book and no pool, so there is no price anyone can trade at.',
   ZERO_DEPTH_2PCT: 'No depth within 2% of the price on one side.',
-  MANIPULATION_CHEAP: 'Moving the price costs less than the loan it could unlock.',
-  MANIPULATION_RATIO_LOW: 'Raising the price 50% costs less than 1% of the circulating supply value.',
+  MANIPULATION_CHEAP: 'Pushing the price up through the order book costs less than 10,000 USDC at some reachable step.',
+  MANIPULATION_RATIO_LOW: 'Pushing the price up through the order book costs less than 0.1% of the circulating supply value at some reachable step.',
   NO_GENUINE_TRADE_30D: 'No genuine trade in the last 30 days.',
   NO_GENUINE_TRADE_7D: 'No genuine trade in the last 7 days.',
   HOLDER_CONCENTRATION_EXTREME: 'The largest single holder controls more than 50% of the circulating supply.',
@@ -36,6 +36,7 @@ export const FLAG_COPY: Record<string, string> = {
   THIN_DEPTH_5PCT: 'Depth within 5% of the price is below the chosen threshold.',
   WASH_TRADE_SUSPECTED: 'More than half of 30-day volume is excluded by the genuine trade rules.',
   SPREAD_EXTREME: 'The bid-ask spread is extreme.',
+  PRICE_SOURCE_CONFLICT: 'The order book price and the pool price differ by more than 10%.',
 }
 
 /** Meanings from the ExposureVerdict description in keel-openapi.yaml. */

@@ -13,7 +13,9 @@ const BAND_VAR: Record<Band, string> = {
 }
 
 export function BlendPage() {
-  const res = useKeelHistory(BLEND_USTRY_ID)
+  // The February readings are a reconstruction stored under offers-implied. The default
+  // source is the live horizon series, which starts long after the exploit.
+  const res = useKeelHistory(BLEND_USTRY_ID, { source: 'offers-implied' })
 
   return (
     <DashboardShell>
