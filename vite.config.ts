@@ -12,7 +12,8 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    base: './',
+    // Absolute, so /assets/<id> and other deep links load the bundle from the root.
+    base: '/',
     plugins: [react(), tailwindcss()],
     resolve: { alias: { '@': path.resolve(__dirname, './src') } },
     server: { proxy },
