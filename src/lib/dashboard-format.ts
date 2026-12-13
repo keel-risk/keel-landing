@@ -9,6 +9,26 @@ export function fmtAmount(value: string | null | undefined): string {
   return frac ? `${sign}${int}.${frac}` : `${sign}${int}`
 }
 
+/**
+ * Rounded for reading, half up: two decimals, or four significant digits below 1 so a
+ * small figure never reads as 0.00. Digit work through BigInt, never a float. Show the
+ * exact value beside it (fmtAmount, e.g. as a title): this one is not the figure.
+ */
+export function fmtAmountShort(value: string | null | undefined): string {
+  if (value === null || value === undefined) return 'not measurable'
+  const sign = value.startsWith('-') ? '-' : ''
+  const [intRaw, frac = ''] = (sign ? value.slice(1) : value).split('.')
+  const firstSig = frac.search(/[1-9]/)
+  const small = /^0*$/.test(intRaw) && firstSig >= 0
+  const places = small ? firstSig + 4 : 2
+  const kept = BigInt(intRaw + frac.padEnd(places, '0').slice(0, places))
+  const n = (frac[places] ?? '0') >= '5' ? kept + BigInt(1) : kept
+  const digits = n.toString().padStart(places + 1, '0')
+  const int = digits.slice(0, -places).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
+  const fracOut = small ? digits.slice(-places).replace(/0+$/, '') : digits.slice(-places)
+  return `${n === BigInt(0) ? '' : sign}${int}${fracOut ? '.' + fracOut : ''}`
+}
+
 /** "CODE:ISSUER" for an issued asset, "XLM" for native. Matches the contract's AssetId pattern. */
 export function assetId(asset: { code: string; type: string; issuer: string | null }): string {
   return asset.type === 'native' || asset.issuer === null ? 'XLM' : `${asset.code}:${asset.issuer}`
