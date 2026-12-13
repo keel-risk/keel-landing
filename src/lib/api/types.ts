@@ -134,6 +134,17 @@ export type ExposureRow = S['ExposureRow']
 export type RatioDisplay = S['ExposureResponse']['ratioDisplay']
 export type ExposureResponse = S['ExposureResponse']
 
+// ---------------------------------------------------------------- signals
+
+/** DEC-031: `transition`, `collapse_entry`, `collapse_exit`. */
+export type SignalKind = S['SignalKind']
+export type SignalReading = S['SignalReading']
+/**
+ * One event of /feed.atom and /stream. `emittedAt` is sent by the stream only;
+ * the feed carries the same object without it.
+ */
+export type SignalEvent = S['SignalEvent']
+
 // ---------------------------------------------------------------- errors
 
 export type ApiErrorCode = S['Error']['error']['code']
