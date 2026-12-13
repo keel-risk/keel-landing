@@ -1,5 +1,5 @@
 import { Provenance } from '@/components/landing/primitives'
-import { VERDICT_COPY, fmtAmount } from '@/lib/dashboard-format'
+import { VERDICT_COPY, fmtAmount, fmtAmountShort } from '@/lib/dashboard-format'
 import { useKeelExposures } from '@/hooks/useKeelApi'
 import { ApiError, DashboardShell, Loading, Notice, Section } from './Shell'
 
@@ -44,6 +44,7 @@ export function ExposuresPage() {
                     const pools = r.pools ?? []
                     // Only a MONITORED row carries C_max, a verdict and caveats.
                     const m = r.coverage === 'MONITORED' ? r : null
+                    const caveats = m?.caveats ?? []
                     return (
                       <tr key={r.contractAddress + (r.asset?.code ?? '')} className="border-t border-line align-top">
                         <td className="px-4 py-3">
@@ -56,10 +57,13 @@ export function ExposuresPage() {
                           <span className="font-mono text-xs">{r.coverage}</span>
                           {r.coverage !== 'MONITORED' && <div className="text-xs text-faint">no comparison made, not an error</div>}
                         </td>
-                        <td className="px-4 py-3 text-right font-mono">{fmtAmount(r.suppliedUnits)}</td>
-                        <td className="px-4 py-3 text-right font-mono">{r.exposureUsdc === null ? <span className="text-faint">no price</span> : fmtAmount(r.exposureUsdc)}</td>
-                        <td className="px-4 py-3 text-right font-mono">
-                          {m === null ? <span className="text-faint">n/a</span> : m.maxSafeCollateral === null ? <span className="text-faint">not measurable</span> : fmtAmount(m.maxSafeCollateral)}
+                        {/* Rounded to read; the exact figure the API sent is the title. */}
+                        <td className="whitespace-nowrap px-4 py-3 text-right font-mono" title={fmtAmount(r.suppliedUnits)}>{fmtAmountShort(r.suppliedUnits)}</td>
+                        <td className="whitespace-nowrap px-4 py-3 text-right font-mono" title={r.exposureUsdc === null ? undefined : fmtAmount(r.exposureUsdc)}>
+                          {r.exposureUsdc === null ? <span className="text-faint">no price</span> : fmtAmountShort(r.exposureUsdc)}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 text-right font-mono" title={m?.maxSafeCollateral ? fmtAmount(m.maxSafeCollateral) : undefined}>
+                          {m === null ? <span className="text-faint">n/a</span> : m.maxSafeCollateral === null ? <span className="text-faint">not measurable</span> : fmtAmountShort(m.maxSafeCollateral)}
                         </td>
                         <td className="max-w-[280px] px-4 py-3">
                           {m ? (
@@ -68,9 +72,15 @@ export function ExposuresPage() {
                               <div className="text-[13px] text-soft">{VERDICT_COPY[m.verdict]}</div>
                             </>
                           ) : <span className="text-faint">none</span>}
-                          {(m?.caveats ?? []).map((c) => (
-                            <div key={c.code} className="mt-1 text-xs text-faint">{c.text}</div>
-                          ))}
+                          {/* Folded: every row carries the same long caveats, and open they made each row several times taller. */}
+                          {caveats.length > 0 && (
+                            <details className="mt-1 text-xs text-faint">
+                              <summary className="cursor-pointer">{caveats.length} caveat{caveats.length === 1 ? '' : 's'}</summary>
+                              {caveats.map((c) => (
+                                <div key={c.code} className="mt-1">{c.text}</div>
+                              ))}
+                            </details>
+                          )}
                         </td>
                       </tr>
                     )
