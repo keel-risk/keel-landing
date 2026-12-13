@@ -71,10 +71,10 @@ export function Notice({ title, children, tone = 'neutral' }: { title: string; c
   )
 }
 
-export function Flags({ flags }: { flags: string[] }) {
+export function Flags({ flags, className }: { flags: string[]; className?: string }) {
   if (flags.length === 0) return <span className="text-faint">none</span>
   return (
-    <span className="inline-flex flex-wrap gap-1.5">
+    <span className={cn('inline-flex flex-wrap gap-1.5', className)}>
       {flags.map((f) => (
         <code key={f} className="rounded-md border border-line-strong px-2 py-0.5 font-mono text-xs text-soft">{f}</code>
       ))}

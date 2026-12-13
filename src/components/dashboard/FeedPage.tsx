@@ -1,5 +1,6 @@
 ﻿import { useMemo, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { ChevronRight } from 'lucide-react'
 import { BandMark } from '@/components/landing/primitives'
 import { API_BASE as API, API_MOCK, assetIdOf } from '@/lib/api/client'
 import type { SignalEvent, SignalKind } from '@/lib/api/types'
@@ -237,15 +238,27 @@ function EventRow({ event: e, live }: { event: SignalEvent; live: boolean }) {
         {e.later.ledgerSeq}
       </td>
       <td className="px-4 py-3">
-        {e.flags.length === 0 ? (
-          <span className="text-faint">none</span>
-        ) : (
-          <details className="text-xs">
-            <summary className="cursor-pointer text-soft">{e.flags.length} flag{e.flags.length === 1 ? '' : 's'}</summary>
-            <div className="mt-2"><Flags flags={e.flags} /></div>
-          </details>
-        )}
+        {e.flags.length === 0 ? <span className="text-faint">none</span> : <FlagsToggle flags={e.flags} />}
       </td>
     </>
+  )
+}
+
+/** "N flags" that opens to the chips on the same line, running sideways rather than stacking. */
+function FlagsToggle({ flags }: { flags: string[] }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="flex items-center gap-2">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap text-xs text-soft hover:text-ink"
+      >
+        <ChevronRight aria-hidden="true" size={14} strokeWidth={1.5} className={cn('transition-transform duration-150 ease-out', open && 'rotate-90')} />
+        {flags.length} flag{flags.length === 1 ? '' : 's'}
+      </button>
+      {open && <Flags flags={flags} className="flex-nowrap whitespace-nowrap" />}
+    </div>
   )
 }
