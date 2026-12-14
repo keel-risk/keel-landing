@@ -1,9 +1,9 @@
 import { BandMark, Provenance } from '@/components/landing/primitives'
 import type { Band } from '@/lib/api/types'
-import { BLEND_USTRY_ID, EXPLOIT_DAY, fmtAmount } from '@/lib/dashboard-format'
+import { BLEND_USTRY_ID, EXPLOIT_DAY } from '@/lib/dashboard-format'
 import { formatUtc } from '@/lib/format'
 import { useKeelHistory } from '@/hooks/useKeelApi'
-import { ApiError, DashboardShell, Flags, Loading, Notice, Section, Stat } from './Shell'
+import { Amount, ApiError, DashboardShell, Flags, Loading, Notice, Section, Stat } from './Shell'
 
 const BAND_VAR: Record<Band, string> = {
   LOW: 'bg-band-low',
@@ -84,10 +84,10 @@ export function BlendPage() {
                           </td>
                           <td className="px-4 py-3 text-right font-mono">{p.ledgerSeq}</td>
                           <td className="px-4 py-3">{p.band ? <BandMark band={p.band} /> : <span className="text-faint">none</span>}</td>
-                          <td className="px-4 py-3 text-right font-mono">{fmtAmount(p.midPrice)}</td>
-                          <td className="px-4 py-3 text-right font-mono">{fmtAmount(p.manipulationCost50Pct)}</td>
+                          <td className="px-4 py-3 text-right font-mono"><Amount value={p.midPrice} /></td>
+                          <td className="px-4 py-3 text-right font-mono"><Amount value={p.manipulationCost50Pct} /></td>
                           <td className="px-4 py-3 text-right font-mono">
-                            {p.maxSafeCollateral === null || p.maxSafeCollateral === undefined ? <span className="text-faint">not measurable</span> : fmtAmount(p.maxSafeCollateral)}
+                            {p.maxSafeCollateral === null || p.maxSafeCollateral === undefined ? <span className="text-faint">not measurable</span> : <Amount value={p.maxSafeCollateral} />}
                           </td>
                           <td className="px-4 py-3"><Flags flags={p.flags ?? []} /></td>
                         </tr>

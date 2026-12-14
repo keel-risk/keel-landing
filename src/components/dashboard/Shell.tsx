@@ -1,6 +1,7 @@
 // Frame for the dashboard pages: a left sidebar with the dashboard's own pages, and the
 // content beside it. No account or login UI, because there is none.
 import type { ReactNode } from 'react'
+import { fmtAmount, fmtAmountShort } from '@/lib/dashboard-format'
 import { Link, useLocation } from '@/lib/router'
 import { cn } from '@/lib/utils'
 import { DASHBOARD_PAGES } from './pages'
@@ -82,11 +83,25 @@ export function Flags({ flags }: { flags: string[] }) {
   )
 }
 
+/**
+ * A decimal from the API, rounded to read (fmtAmountShort), with the exact figure as
+ * the title. Null reads "not measurable", never zero. `unit` follows the number, e.g. "%".
+ */
+export function Amount({ value, unit }: { value: string | null | undefined; unit?: string }) {
+  if (value === null || value === undefined) return <span className="text-faint">not measurable</span>
+  return (
+    <span className="whitespace-nowrap tabular-nums" title={fmtAmount(value) + (unit ?? '')}>
+      {fmtAmountShort(value)}{unit}
+    </span>
+  )
+}
+
 export function Stat({ label, value, note, mono = true }: { label: string; value: ReactNode; note?: ReactNode; mono?: boolean }) {
   return (
-    <div className="border-r border-line px-5 py-4 last:border-r-0">
+    <div className="min-w-0 border-r border-line px-5 py-4 last:border-r-0">
       <div className="text-[13px] text-faint">{label}</div>
-      <div className={cn('mt-1.5 text-2xl font-medium tracking-tight', mono && 'font-mono tabular-nums')}>{value}</div>
+      {/* truncate: a tile never spills into its neighbour, whatever the value's length. */}
+      <div className={cn('mt-1.5 truncate text-2xl font-medium tracking-tight', mono && 'font-mono tabular-nums')}>{value}</div>
       {note && <div className="mt-1 text-xs text-faint">{note}</div>}
     </div>
   )

@@ -1,11 +1,11 @@
 import { BandMark, Provenance } from '@/components/landing/primitives'
 import { Link } from '@/lib/router'
 import type { AssetRisk, Band, HistoryResponse } from '@/lib/api/types'
-import { BAND_COPY, FLAG_COPY, fmtAmount } from '@/lib/dashboard-format'
+import { BAND_COPY, FLAG_COPY } from '@/lib/dashboard-format'
 import { deltaLabel, formatUtc } from '@/lib/format'
 import { useKeelDepth, useKeelHistory } from '@/hooks/useKeelApi'
 import type { KeelRequest } from '@/hooks/useKeelRequest'
-import { ApiError, DashboardShell, Flags, Loading, Notice, Section, Stat } from './Shell'
+import { Amount, ApiError, DashboardShell, Flags, Loading, Notice, Section, Stat } from './Shell'
 
 // Same pattern as the contract's AssetId parameter.
 const ASSET_ID = /^(XLM|[A-Za-z0-9]{1,12}:G[A-Z2-7]{55})$/
@@ -124,19 +124,19 @@ function DepthSection({ d }: { d: AssetRisk }) {
             {d.depth.map((p) => (
               <tr key={p.delta} className="border-t border-line">
                 <td className="px-4 py-3 font-mono">±{deltaLabel(p.delta)}</td>
-                <td className="px-4 py-3 text-right font-mono">{fmtAmount(p.buySide)}</td>
-                <td className="px-4 py-3 text-right font-mono">{fmtAmount(p.sellSide)}</td>
-                <td className="px-4 py-3 text-right font-mono">{fmtAmount(p.fromSdex)}</td>
-                <td className="px-4 py-3 text-right font-mono">{fmtAmount(p.fromAmm)}</td>
+                <td className="px-4 py-3 text-right font-mono"><Amount value={p.buySide} /></td>
+                <td className="px-4 py-3 text-right font-mono"><Amount value={p.sellSide} /></td>
+                <td className="px-4 py-3 text-right font-mono"><Amount value={p.fromSdex} /></td>
+                <td className="px-4 py-3 text-right font-mono"><Amount value={p.fromAmm} /></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <div className="mt-5 grid overflow-hidden rounded-lg border border-line bg-raised md:grid-cols-3">
-        <Stat label="Recommended max safe collateral" value={d.maxSafeCollateral === null ? 'not measurable' : fmtAmount(d.maxSafeCollateral)} note={d.maxSafeCollateral === null ? 'Keel could not compute it. This is not zero.' : d.quote.code} />
-        <Stat label="Mid price" value={fmtAmount(d.midPrice)} note={`price source: ${d.priceSource}`} />
-        <Stat label="Spread" value={d.spreadPct ? `${fmtAmount(d.spreadPct)}%` : 'not measurable'} note="order book spread" />
+        <Stat label="Recommended max safe collateral" value={d.maxSafeCollateral === null ? 'not measurable' : <Amount value={d.maxSafeCollateral} />} note={d.maxSafeCollateral === null ? 'Keel could not compute it. This is not zero.' : d.quote.code} />
+        <Stat label="Mid price" value={<Amount value={d.midPrice} />} note={`price source: ${d.priceSource}`} />
+        <Stat label="Spread" value={d.spreadPct ? <Amount value={d.spreadPct} unit="%" /> : 'not measurable'} note="order book spread" />
       </div>
     </Section>
   )
@@ -161,8 +161,8 @@ function CostSection({ d }: { d: AssetRisk }) {
             {d.manipulationCostCombined.map((m) => (
               <tr key={m.delta} className="border-t border-line">
                 <td className="px-4 py-3 font-mono">+{m.delta * 100}%</td>
-                <td className="px-4 py-3 text-right font-mono">{fmtAmount(m.targetPrice)}</td>
-                <td className="px-4 py-3 text-right font-mono">{fmtAmount(m.cost)}</td>
+                <td className="px-4 py-3 text-right font-mono"><Amount value={m.targetPrice} /></td>
+                <td className="px-4 py-3 text-right font-mono"><Amount value={m.cost} /></td>
                 <td className="px-4 py-3">{m.reachable ? 'yes' : <span className="text-faint">no</span>}</td>
               </tr>
             ))}
@@ -178,15 +178,15 @@ function HoldersSection({ d }: { d: AssetRisk }) {
     <Section>
       <h2 className="title text-[22px]">Holders and trading</h2>
       <div className="mt-5 grid overflow-hidden rounded-lg border border-line bg-raised md:grid-cols-3">
-        <Stat label="Top holder share" value={d.holderTop1Pct ? `${fmtAmount(d.holderTop1Pct)}%` : 'not measurable'} />
-        <Stat label="Top 10 holders share" value={d.holderTop10Pct ? `${fmtAmount(d.holderTop10Pct)}%` : 'not measurable'} />
+        <Stat label="Top holder share" value={d.holderTop1Pct ? <Amount value={d.holderTop1Pct} unit="%" /> : 'not measurable'} />
+        <Stat label="Top 10 holders share" value={d.holderTop10Pct ? <Amount value={d.holderTop10Pct} unit="%" /> : 'not measurable'} />
         <Stat label="Last genuine trade" value={d.lastGenuineTrade ? formatUtc(d.lastGenuineTrade.at) : 'none on record'} mono={false} />
       </div>
       {d.volumeToSupply && (
         <div className="mt-4 grid overflow-hidden rounded-lg border border-line bg-raised md:grid-cols-3">
-          <Stat label="Volume to supply, 24h" value={d.volumeToSupply.d1 ?? 'not measurable'} />
-          <Stat label="Volume to supply, 7 days" value={d.volumeToSupply.d7 ?? 'not measurable'} />
-          <Stat label="Volume to supply, 30 days" value={d.volumeToSupply.d30 ?? 'not measurable'} />
+          <Stat label="Volume to supply, 24h" value={<Amount value={d.volumeToSupply.d1} />} />
+          <Stat label="Volume to supply, 7 days" value={<Amount value={d.volumeToSupply.d7} />} />
+          <Stat label="Volume to supply, 30 days" value={<Amount value={d.volumeToSupply.d30} />} />
         </div>
       )}
     </Section>
