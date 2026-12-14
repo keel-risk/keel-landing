@@ -1,6 +1,7 @@
 // Frame for the dashboard pages: a left sidebar with the dashboard's own pages, and the
 // content beside it. No account or login UI, because there is none.
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { fmtAmount, fmtAmountShort } from '@/lib/dashboard-format'
 import { Link, useLocation } from '@/lib/router'
 import { cn } from '@/lib/utils'
@@ -84,14 +85,80 @@ export function Flags({ flags }: { flags: string[] }) {
 }
 
 /**
- * A decimal from the API, rounded to read (fmtAmountShort), with the exact figure as
- * the title. Null reads "not measurable", never zero. `unit` follows the number, e.g. "%".
+ * A decimal from the API, rounded to read (fmtAmountShort). Hovering or focusing it
+ * shows the exact figure in its place, until the pointer leaves. Null reads "not
+ * measurable", never zero. `unit` follows the number, e.g. "%".
  */
-export function Amount({ value, unit }: { value: string | null | undefined; unit?: string }) {
+export function Amount({ value, unit = '' }: { value: string | null | undefined; unit?: string }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [exactAt, setExactAt] = useState<CSSProperties | null>(null)
+
+  // The exact figure is positioned against the viewport, so it goes stale on scroll.
+  useEffect(() => {
+    if (!exactAt) return
+    const hide = () => setExactAt(null)
+    window.addEventListener('scroll', hide, { capture: true, passive: true })
+    window.addEventListener('resize', hide)
+    return () => {
+      window.removeEventListener('scroll', hide, { capture: true })
+      window.removeEventListener('resize', hide)
+    }
+  }, [exactAt])
+
   if (value === null || value === undefined) return <span className="text-faint">not measurable</span>
+  const short = fmtAmountShort(value) + unit
+  const exact = fmtAmount(value) + unit
+  if (short === exact) return <span className="whitespace-nowrap tabular-nums">{short}</span>
+
+  // Drawn over the short figure in a portal, because every table and tile row here
+  // clips its overflow, and the exact figure is often wider than its cell. It takes
+  // the short figure's font and box, and grows away from the side the text is
+  // aligned to, so the number reads as expanding in place.
+  const show = () => {
+    const el = ref.current
+    if (!el) return
+    const r = el.getBoundingClientRect()
+    const cs = getComputedStyle(el)
+    const pad = 6
+    const fromRight = cs.textAlign === 'right' || cs.textAlign === 'end'
+    setExactAt({
+      top: r.top - pad / 2,
+      ...(fromRight
+        ? { right: window.innerWidth - r.right - pad, maxWidth: r.right - 8 }
+        : { left: r.left - pad, maxWidth: window.innerWidth - r.left - 8 }),
+      padding: `${pad / 2}px ${pad}px`,
+      fontFamily: cs.fontFamily,
+      fontSize: cs.fontSize,
+      fontWeight: cs.fontWeight,
+      letterSpacing: cs.letterSpacing,
+      lineHeight: `${r.height}px`,
+    })
+  }
+  const hide = () => setExactAt(null)
+
   return (
-    <span className="whitespace-nowrap tabular-nums" title={fmtAmount(value) + (unit ?? '')}>
-      {fmtAmountShort(value)}{unit}
+    <span
+      ref={ref}
+      tabIndex={0}
+      aria-label={exact}
+      onMouseEnter={show}
+      onMouseLeave={hide}
+      onFocus={show}
+      onBlur={hide}
+      className="cursor-help whitespace-nowrap tabular-nums underline decoration-white/25 decoration-dotted underline-offset-4 outline-none focus-visible:decoration-ink"
+    >
+      {short}
+      {exactAt &&
+        createPortal(
+          <span
+            aria-hidden="true"
+            style={exactAt}
+            className="pointer-events-none fixed z-50 break-all rounded-md bg-sunk text-ink tabular-nums"
+          >
+            {exact}
+          </span>,
+          document.body,
+        )}
     </span>
   )
 }
