@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { BandMark, Provenance } from '@/components/landing/primitives'
 import { Link, navigate, useLocation } from '@/lib/router'
 import type { AssetSummary, Band, Flag } from '@/lib/api/types'
-import { assetId, BAND_ORDER, FLAG_COPY, fmtAmount } from '@/lib/dashboard-format'
+import { assetId, BAND_ORDER, FLAG_COPY } from '@/lib/dashboard-format'
 import { useKeelAssets } from '@/hooks/useKeelApi'
-import { ApiError, DashboardShell, Flags, Notice, Section, TableSkeleton } from './Shell'
+import { Amount, ApiError, DashboardShell, Flags, Notice, Section, TableSkeleton } from './Shell'
 
 const PAGE_SIZE = 25
 /** The API caps one page at 200. Keel monitors fewer assets than that, so one request holds the list. */
@@ -185,9 +185,9 @@ function AssetTable({ items, first, shown, total, methodology, prev, next }: {
                     {it.bandConfidence === 'partial' && <div className="text-xs text-faint">partial confidence</div>}
                   </td>
                   <td className="px-4 py-3"><Flags flags={it.flags} /></td>
-                  <td className="px-4 py-3 text-right font-mono">{fmtAmount(it.depth5PctBuySide)}</td>
+                  <td className="px-4 py-3 text-right font-mono"><Amount value={it.depth5PctBuySide} /></td>
                   <td className="px-4 py-3 text-right font-mono">
-                    {it.maxSafeCollateral === null ? <span className="text-faint">not measurable</span> : fmtAmount(it.maxSafeCollateral)}
+                    {it.maxSafeCollateral === null ? <span className="text-faint">not measurable</span> : <Amount value={it.maxSafeCollateral} />}
                   </td>
                 </tr>
               )
