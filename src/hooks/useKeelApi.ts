@@ -6,6 +6,7 @@ import {
   getExposures,
   getHealth,
   getMethodology,
+  getSignalFeed,
   listAssets,
 } from '@/lib/api/client'
 import type { AssetsQuery, DepthQuery, HistoryQuery } from '@/lib/api/types'
@@ -25,6 +26,11 @@ export function useKeelAssets(query: AssetsQuery = {}) {
 
 export function useKeelExposures() {
   return useKeelRequest('exposures', (signal) => getExposures({ signal }))
+}
+
+/** Idle while `enabled` is false (mock mode has no feed). */
+export function useKeelSignalFeed(enabled = true) {
+  return useKeelRequest(enabled ? 'feed' : null, (signal) => getSignalFeed({ signal }))
 }
 
 /** Idle while `assetId` is null. */

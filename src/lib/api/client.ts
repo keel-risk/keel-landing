@@ -13,6 +13,7 @@ import type {
   KeelHeaders,
   KeelResponse,
   Methodology,
+  SignalEvent,
 } from './types'
 
 export const API_BASE = (import.meta.env.VITE_KEEL_API_BASE || '/v1').replace(/\/+$/, '')
@@ -153,6 +154,63 @@ export function getAssetDepth(assetId: string, query: DepthQuery = {}, opts: Req
 
 export function getAssetHistory(assetId: string, query: HistoryQuery = {}, opts: RequestOptions = {}) {
   return get<HistoryResponse>(`${assetPath(assetId)}/history`, { ...query }, opts.signal)
+}
+
+const ATOM_NS = 'http://www.w3.org/2005/Atom'
+
+/**
+ * GET /feed.atom, newest first. Each entry's `content` is one SignalEvent as JSON
+ * (the XML escaping undone by the parser), returned exactly as sent. The network
+ * only: mock mode has no feed, so the page says so instead of calling this.
+ */
+export async function getSignalFeed(opts: RequestOptions = {}): Promise<KeelResponse<SignalEvent[]>> {
+  const { signal } = opts
+  let res: Response
+  try {
+    res = await fetch(`${API_BASE}/feed.atom`, { signal, headers: { Accept: 'application/atom+xml' } })
+  } catch (err) {
+    if (signal?.aborted) throw err
+    throw new ApiError({ code: 'NETWORK', message: err instanceof Error ? err.message : String(err), status: null })
+  }
+
+  const headers = readHeaders(res.headers)
+  const text = await res.text()
+  if (!res.ok) {
+    let body: unknown
+    try {
+      body = JSON.parse(text)
+    } catch {
+      body = null
+    }
+    if (isErrorBody(body)) {
+      const retry = res.headers.get('Retry-After')
+      throw new ApiError({
+        code: body.error.code,
+        message: body.error.message,
+        detail: body.error.detail,
+        status: res.status,
+        retryAfterSeconds: retry !== null && WHOLE.test(retry) ? Number(retry) : null,
+        headers,
+      })
+    }
+    throw new ApiError({ code: 'UNEXPECTED_RESPONSE', message: `HTTP ${res.status} without a Keel error body`, status: res.status, headers })
+  }
+
+  const doc = new DOMParser().parseFromString(text, 'application/xml')
+  if (doc.getElementsByTagName('parsererror').length > 0) {
+    throw new ApiError({ code: 'UNEXPECTED_RESPONSE', message: `HTTP ${res.status}: the body is not an Atom feed`, status: res.status, headers })
+  }
+  const events: SignalEvent[] = []
+  for (const entry of Array.from(doc.getElementsByTagNameNS(ATOM_NS, 'entry'))) {
+    const content = entry.getElementsByTagNameNS(ATOM_NS, 'content')[0]?.textContent
+    if (!content) continue
+    try {
+      events.push(JSON.parse(content) as SignalEvent)
+    } catch {
+      throw new ApiError({ code: 'UNEXPECTED_RESPONSE', message: 'A feed entry does not hold a JSON event', status: res.status, headers })
+    }
+  }
+  return { body: events, headers, status: res.status }
 }
 
 /** The identity the API accepts as assetId: `XLM`, or `CODE:ISSUER`. */
