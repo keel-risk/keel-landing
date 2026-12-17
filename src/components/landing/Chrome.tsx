@@ -19,7 +19,8 @@ export function Nav({ status }: { status?: ReactNode }) {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-ground/80 backdrop-blur-md">
       <div className="frame flex h-16 items-center gap-4 px-[max(4vw,16px)]">
-        <Link to="/" className="flex shrink-0 items-baseline gap-2 hover:no-underline">
+        <Link to="/" className="flex shrink-0 items-center gap-2 hover:no-underline">
+          <img src="/favicon.svg" alt="" width={24} height={24} className="size-6" />
           <span className="text-[19px] font-semibold tracking-[-0.04em]">Keel</span>
           <span className="hidden text-sm text-faint sm:inline">on Stellar</span>
         </Link>

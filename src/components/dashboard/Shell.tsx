@@ -29,7 +29,8 @@ function Sidebar() {
   return (
     <aside className="border-b border-line md:sticky md:top-0 md:h-screen md:w-56 md:shrink-0 md:border-b-0 md:border-r">
       <div className="flex h-full flex-col gap-6 px-4 py-5 md:py-6">
-        <Link to="/" className="px-2 text-[19px] font-semibold tracking-[-0.04em] hover:no-underline">
+        <Link to="/" className="flex items-center gap-2 px-2 text-[19px] font-semibold tracking-[-0.04em] hover:no-underline">
+          <img src="/favicon.svg" alt="" width={24} height={24} className="size-6" />
           Keel
         </Link>
 
