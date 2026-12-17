@@ -21,8 +21,9 @@ export function Nav({ status }: { status?: ReactNode }) {
       <div className="frame flex h-16 items-center gap-4 px-[max(4vw,16px)]">
         <Link to="/" className="flex shrink-0 items-center gap-2 hover:no-underline">
           <img src="/favicon.svg" alt="" width={24} height={24} className="size-6" />
-          <span className="text-[19px] font-semibold tracking-[-0.04em]">Keel</span>
-          <span className="hidden text-sm text-faint sm:inline">on Stellar</span>
+          <span className="text-[19px] font-semibold tracking-[-0.04em]">
+            Ke<span className="text-story">el</span>
+          </span>
         </Link>
         <nav aria-label="Sections" className="hidden items-center gap-1 xl:flex">
           {LANDING_SECTIONS.map((s) => (

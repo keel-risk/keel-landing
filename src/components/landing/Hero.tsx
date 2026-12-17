@@ -85,7 +85,7 @@ export function Hero({ reading }: { reading: Reading }) {
           <Provenance ledger={reading.body.ledgerSeq} methodology={reading.body.methodologyVersion} />
         </div>
         <h1 id="hero-title" ref={headRef} className="display mx-auto max-w-[11ch] text-[clamp(44px,7.4vw,92px)]">
-          What can this price carry?
+          What can this <span className="text-story">price carry?</span>
         </h1>
         <div ref={restRef}>
           <p className="mx-auto mt-5 max-w-[620px] text-[17px] text-soft sm:text-[19px]">

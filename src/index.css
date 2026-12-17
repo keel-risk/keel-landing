@@ -90,6 +90,17 @@ body {
   text-wrap: balance;
 }
 
+/* The icon's keel gradient as text fill. SplitText wraps each character, so once split the
+   gradient moves onto the characters and travels with their animation. */
+.text-story,
+.text-story .split-char {
+  background-image: linear-gradient(to bottom, var(--color-story-1), var(--color-story-2) 40%, var(--color-story-3) 70%, var(--color-story-4));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.text-story:has(.split-char) { background-image: none; }
+
 /* Aura-style framing: rails on the column, hairlines between sections. */
 .frame { max-width: 1200px; margin-inline: auto; border-inline: 1px solid var(--color-line); }
 .rule { border-top: 1px solid var(--color-line); }
